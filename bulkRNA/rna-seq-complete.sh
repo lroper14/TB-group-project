@@ -10,11 +10,13 @@
 
 set -e
 
+# Load the modules
 module purge; module load bluebear
 module load bear-apps/2025b
 module load Java/21.0.8
 module load Python/3.13.5-GCCcore-14.3.0
 
+# Direct the script towards the local nextflow install
 export NXF_HOME=/rds/projects/b/bravol-tuberculosis/lewis-code/nextflow/home
 export NXF_SINGULARITY_CACHEDIR=/rds/projects/b/bravol-tuberculosis/lewis-code/nextflow/singularity_cache
 

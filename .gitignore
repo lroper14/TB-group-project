@@ -14,12 +14,7 @@ TB-scRNAseq/01_extract-raw-counts.ipynb
 TB-scRNAseq/02_scRNAseq-preprocessing.ipynb
 TB-scRNAseq/my-virtual-env/
 bluebear.config
-bulkRNA/.nextflow.log
-bulkRNA/.nextflow.log.1
-bulkRNA/.nextflow.log.2
-bulkRNA/.nextflow.log.3
-bulkRNA/.nextflow.log.4
-bulkRNA/.nextflow.log.5
+bulkRNA/.nextflow.log*
 bulkRNA/.nextflow/
 bulkRNA/GSE328391_bulk_bal_norm_expression.csv
 bulkRNA/accessions/

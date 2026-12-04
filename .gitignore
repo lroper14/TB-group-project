@@ -36,3 +36,5 @@ nextflow-scripts/
 nextflow/
 original-accessions.csv
 test_results/
+slurm*
+archive/

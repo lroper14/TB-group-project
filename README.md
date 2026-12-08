@@ -12,5 +12,20 @@ The project is split into two sections:
 - bulkRNA
 - scRNAseq
 
-Which you can find in their respective folders
+Which you can find in their respective folders, I will list the purpose of each script so hopefully you can navigate it easily.
 
+## BulkRNA
+### Branchett-EDA.Rmd
+This can be run from start to finish and uses both .csv files in the directory. It provides a table and plots detailing some demographics of the samples.
+It also introduces a simple plot showing the means against variances of each genes in each group.
+
+### Differential-expression.Rmd
+This uses the limma package to perform a differential gene expression analysis.
+It compares each group against IGRAnegative-non-progressors (control group that did not catch *Mtb*) as well as each group against IGRApos non-pregressors (group that caught *Mtb* but did not go on to develop disease, which we would call latent TB)
+
+## scRNAseq
+### 01_extract-raw-counts.ipynb
+This creates a .h5ad file just containing the raw counts, the gene names and cell barcodes. These raw counts may be used for downstream analysis such as pseudobulk analysis.
+
+### log1p-analysis.ipynb
+This just analyses the log1p normalised data

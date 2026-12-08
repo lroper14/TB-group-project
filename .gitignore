@@ -16,7 +16,6 @@ TB-scRNAseq/my-virtual-env/
 bluebear.config
 bulkRNA/.nextflow.log*
 bulkRNA/.nextflow/
-bulkRNA/GSE328391_bulk_bal_norm_expression.csv
 bulkRNA/accessions/
 bulkRNA/accessions10.csv
 bulkRNA/archive/
@@ -38,3 +37,4 @@ original-accessions.csv
 test_results/
 slurm*
 archive/
+.Rproj.user

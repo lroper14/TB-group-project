@@ -1,0 +1,245 @@
+---
+title: "Branchett EDA"
+output: html_document
+date: "2026-12-02"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(table1)
+library(tidyverse)
+library(glue)
+library(ggrepel)
+```
+
+
+```{r}
+
+metadata <- read.csv("GSE328391_bulk_bal_metadata.csv")
+
+```
+
+```{r}
+head(metadata)
+str(metadata)
+```
+
+```{r}
+
+metadata$sample_status_progtogether <- factor(metadata$sample_status_progtogether)
+
+```
+
+
+```{r}
+
+# Select only features I'm interested in
+metadata_filtered <- metadata %>%
+  select(sex, age_baseline, smoking_broad, ethnicity_broad, sample_status_progtogether) %>%
+  rename("Sex" = sex,
+         "Age" = age_baseline,
+         "Smoker" = smoking_broad,
+         "Ethnicity" = ethnicity_broad,
+         "Sample_status" = sample_status_progtogether) %>%
+  mutate(Ethnicity = recode(Ethnicity, "Other_Asian" = "Other Asian",
+                            "South_Asian" = "South Asian"))
+
+```
+
+
+
+```{r}
+
+my_table <- table1(~ Sex + Age + Smoker + Ethnicity| Sample_status,
+       data = metadata_filtered)
+
+my_table
+
+```
+
+```{r}
+
+metadata <- metadata %>%
+  mutate(smoking = smoking %>%
+           str_replace_all("_", " ") %>%
+           str_to_title())
+```
+
+
+```{r}
+
+# Bar plot showing smokers vs. non-smokers
+smoker_barplot <- ggplot(metadata,
+       aes(x = sample_status_progtogether,
+           fill = smoking_broad)) +
+  geom_bar(colour = "black") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45,
+                                   hjust = 1)) +
+  scale_x_discrete(labels = \(x) stringr::str_wrap(x, width = 15)) +
+  labs(title = "Number of smokers vs. non smokers in each group",
+       x = "Sample status",
+       y = "Number of individuals",
+       fill = "Smoking status")
+
+
+# Bar plot showing more detailed smoking habits
+smoker_barplot_detailed <- ggplot(metadata,
+       aes(x = sample_status_progtogether,
+           fill = smoking)) +
+  geom_bar(position = "fill") +
+  theme(axis.text.x = element_text(angle = 45,
+                                   hjust = 1)) +
+  scale_x_discrete(labels = \(x) stringr::str_wrap(x, width = 15)) +
+  labs(title = "Proportions of more detailed smoking statuses in each group",
+       x = "Sample status",
+       y = "Proportion of individuals",
+       fill = "Smoking status") +
+  theme_bw()
+
+# Bar plot showing sex per group
+sex_barplot <- ggplot(metadata,
+       aes(x = sample_status_progtogether,
+           fill = sex)) +
+  geom_bar(position = "fill") +
+  theme(axis.text.x = element_text(angle = 45,
+                                   hjust = 1)) +
+  scale_x_discrete(labels = \(x) stringr::str_wrap(x, width = 15)) +
+  labs(title = "Sex per group",
+       x = "Sample status",
+       y = "Proportion",
+       fill = "Sex") +
+  theme_bw()
+
+# Histogram showing age distribution across all samples
+age_histogram <- ggplot(metadata, aes(x = age_baseline)) +
+  geom_histogram(binwidth = 5, fill = "cornflowerblue",
+                 colour = "black",
+                 boundary = 0) +
+  scale_x_continuous(
+    breaks = seq(0, max(metadata$age_baseline), by = 5)
+  )+
+  labs(title = "Age distribution of all samples",
+       y = "Count",
+       x = "Age") +
+  theme_bw()
+
+  # ggplot(metadata, aes(x = age_baseline,
+  #                      y = sample_status_progtogether,
+  #                      fill = sample_status_progtogether)) +
+  # geom_violin(alpha = 0.5) +
+  #   coord_flip() +
+  # theme(axis.text.x = element_text(angle = 45,
+  #                                  hjust = 1)) +
+  # scale_x_discrete(labels = \(x) stringr::str_wrap(x, width = 15))
+  # 
+# Density plot of age distribution across sample groups
+age_density <- ggplot(metadata, aes(x = age_baseline,
+                       col = sample_status_progtogether)) +
+  geom_density(alpha = 0.5) +
+  theme_bw() +
+  labs(title = "Proportions of age per group",
+       x = "Age",
+       y = "Proportion",
+       colour = "Group")
+
+ggsave(plot = smoker_barplot, "plots/smoker_barplot.png")
+ggsave(plot = smoker_barplot_detailed, "plots/smoker_barplot_detailed.png")
+ggsave(plot = sex_barplot, "plots/sex_barplot.png")
+ggsave(plot = age_histogram, "plots/age_histogram.png")
+ggsave(plot = age_density, "plots/age_density.png")
+
+```
+
+
+
+
+
+```{r}
+
+# Load in data frame
+expression <- read.csv("GSE328391_bulk_bal_norm_expression.csv")
+
+# Extract the groups from the metadata
+metadata_groups <- metadata %>%
+  select(sample, sample_status_progtogether)
+
+# Pivot to a longer dataframe
+expression_longer <- expression %>%
+  pivot_longer(cols = -c(symbol, ensembl_id),
+               names_to = "sample",
+               values_to = "expression")
+
+# Join the groups onto the dataframe
+expression_longer <- left_join(expression_longer
+                               , metadata_groups,
+                               by = "sample")
+
+head(expression_longer)
+
+
+```
+
+```{r}
+
+
+# Need to remove the symbols and convert the ensembl id column to row names in order to 
+expression_no_symbols <- expression %>%
+  select(-symbol)
+expression_no_symbols <- column_to_rownames(expression_no_symbols, var = "ensembl_id")
+
+gene_stats <- data.frame(symbol = expression$symbol,
+  mean = rowMeans(expression_no_symbols),
+  variance = apply(expression_no_symbols,1 , var))
+
+
+```
+
+
+```{r}
+# Group the long dataframe by sample status and calculate mean
+# and variance of expression values
+gene_means <- expression_longer %>%
+  group_by(sample_status_progtogether, symbol) %>%
+  summarise(mean_expression = mean(expression),
+            variance = var(expression),
+            .groups = "drop")
+
+head(gene_means)
+
+# Can extract the top 25 genes although it's fairly useless
+top_genes <- gene_means %>%
+  group_by(sample_status_progtogether) %>%
+  slice_max(order_by = mean_expression,
+            n = 25)
+
+top_genes
+
+```
+
+```{r}
+
+# Plot the mean against the variance for genes per group
+mean_variance_plot <- ggplot(gene_means, aes(mean_expression, variance)) +
+  geom_point(alpha = 0.5,
+             fill = "firebrick3",
+             colour = "firebrick4",
+             shape = 21) +
+  facet_wrap(~ sample_status_progtogether) +
+  theme_bw() +
+  labs(title = "Sample mean expression of genes against variance per sample group",
+       x = "Mean expression",
+       y = "Variance") +
+  geom_label_repel(data = gene_means %>% filter(variance > 7.5),
+              aes(label = symbol), min.segment.length = 0,
+              size = 2)
+
+
+ggsave("plots/mean_variance_plot.png", height = 8, width = 10)
+
+```
+
+

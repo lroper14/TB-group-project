@@ -1,0 +1,166 @@
+---
+title: "bulk RNA"
+output: html_document
+date: "2026-12-08"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+
+library(limma)
+library(tidyverse)
+library(pheatmap)
+
+```
+
+```{r}
+# Read the dataframes
+expression_original <- read.csv("GSE328391_bulk_bal_norm_expression.csv")
+metadata <- read.csv("GSE328391_bulk_bal_metadata.csv")
+
+```
+
+```{r}
+# Genes as rows and samples as columns
+head(expression_original)
+
+metadata$sample
+
+```
+```{r}
+
+# The names of the columns aren't in the same order as the sample names in the
+# metadata
+colnames(expression_original) == metadata$sample
+match(colnames(expression_original), metadata$sample)
+
+# Check if the samples are the same length as the number of columns
+length(metadata$sample)
+length(colnames(expression_original))
+
+```
+
+```{r}
+
+# Convert Ensembl IDs to rownames and remove the ensembl ID and symbol columns
+expression <- expression_original
+
+rownames(expression) <- expression[,1]
+expression <- expression %>%
+  select(-ensembl_id, -symbol)
+
+head(expression)
+
+```
+
+
+```{r}
+
+# Reorder the expression matrix so that columns line up with samples
+expression <- expression[, metadata$sample]
+
+colnames(expression) == metadata$sample
+
+```
+
+```{r}
+# I just need the sample names and the groups
+metadata_status <- metadata %>%
+  select(sample, sample_status_progtogether) %>%
+  rename(status = sample_status_progtogether) %>%
+  mutate(status = make.names(status))
+
+head(metadata_status)
+
+# Define the levels of status so that they can be converted to factors
+metadata_levels <- unique(metadata_status$status)
+
+# Set the statuses as factors
+metadata_status$status <- factor(metadata_status$status,
+                                 levels = metadata_levels)
+
+str(metadata_status)
+
+# Define the design matrix, I'm setting the intercept to 0 so that I can set
+# the contrasts between groups
+design <- model.matrix(~ 0 + status, data = metadata_status)
+
+colnames(design) <- make.names(levels(metadata_status$status))
+
+```
+
+```{r}
+
+fit <- lmFit(expression, design)
+
+```
+
+```{r}
+
+
+colnames(design)
+
+comparisons <- c(
+  "IGRApos.non.progressor - IGRAneg.non.progressor",
+  "Progressor - IGRAneg.non.progressor",
+  "PTB - IGRAneg.non.progressor",
+  "Progressor - IGRApos.non.progressor",
+  "PTB - IGRApos.non.progressor"
+)
+
+names(comparisons) <- c(
+  "IGRApos_vs_IGRAneg",
+  "Progressor_vs_IGRAneg",
+  "PTB_vs_IGRAneg",
+  "Progressor_vs_IGRApos",
+  "PTB_vs_IGRApos"
+)
+
+contrasts <- makeContrasts(
+  contrasts = comparisons,
+  levels = design
+)
+
+colnames(contrasts) <- names(comparisons)
+
+```
+
+
+```{r}
+head(fit[["coefficients"]])
+
+fit_contrasts <- contrasts.fit(fit, contrasts)
+
+fit_contrasts <- eBayes(fit_contrasts)
+
+```
+
+
+
+```{r}
+
+results <- list()
+
+for(comparison in colnames(contrasts)){
+  
+  results[[comparison]] <- topTable(fit = fit_contrasts,
+                                   coef = comparison,
+                                   number = Inf,
+                                   adjust.method = "BH")
+  
+}
+
+```
+
+```{r}
+
+ptb_vs_igrapos <- head(results[["PTB_vs_IGRApos"]])
+
+ggplot(ptb_vs_igrapos,
+       aes(x = logFC, y =adj.P.Val))
+
+```
+

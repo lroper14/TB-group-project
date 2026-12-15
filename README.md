@@ -24,6 +24,8 @@ This uses the limma package to perform a differential gene expression analysis.
 It compares each group against IGRAnegative-non-progressors (control group that did not catch *Mtb*) as well as each group against IGRApos non-pregressors (group that caught *Mtb* but did not go on to develop disease, which we would call latent TB)
 
 ## scRNAseq
+**NOTE:** When running these files the h5ad file takes up a lot of memory (~160GB RAM) so if you were to run these files I recommend you do so on a HPC.
+
 ### 01_extract-raw-counts.ipynb
 This creates a .h5ad file just containing the raw counts, the gene names and cell barcodes. These raw counts may be used for downstream analysis such as pseudobulk analysis.
 

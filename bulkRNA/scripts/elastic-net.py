@@ -99,10 +99,7 @@ else:
     selector = best_feature_selector.named_steps["feature_selector"]
 
 
-# Get the feature selector part of it
-fs = selector.named_steps["feature_selector"]
-
-selected_genes = X_train.columns[fs.get_support()]
+selected_genes = X_train.columns[selector.get_support()]
 
 selected_genes_df = pd.DataFrame(selected_genes, columns=["ensembl_id"])
 

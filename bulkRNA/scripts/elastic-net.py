@@ -32,7 +32,7 @@ import pickle
 from joblib import dump
 from pathlib import Path
 
-ROOT = Path.cwd()
+ROOT = Path(__file__).resolve().parent.parent
 
 X_train = pd.read_csv(ROOT / "data-splits/X_train.csv")
 X_test = pd.read_csv(ROOT / "data-splits/X_test.csv")
@@ -67,15 +67,15 @@ search = GridSearchCV(
     cv=5,
     scoring="f1_macro",
     verbose=20,
-    n_jobs=4)
+    n_jobs=-1)
 
 import joblib
 from joblib import parallel_config
 
-feature_selector_file = Path("elastic-net-fs/elastic_net_feature_selector.pkl")
+feature_selector_file = Path(ROOT / "elastic-net-fs/elastic_net_feature_selector.pkl")
 
 if feature_selector_file.exists():
-    with open("elastic-net-fs/elastic_net_feature_selector.pkl", "rb") as file:
+    with open(feature_selector_file, "rb") as file:
         best_feature_selector = joblib.load(file)
 else:
     # Run the grid search
@@ -104,4 +104,4 @@ selected_genes = X_train.columns[selector.get_support()]
 
 selected_genes_df = pd.DataFrame(selected_genes, columns=["ensembl_id"])
 
-selected_genes_df.to_csv("elastic-net-fs/selected_genes.csv")
+selected_genes_df.to_csv(ROOT / "elastic-net-fs/selected_genes.csv")

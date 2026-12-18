@@ -76,7 +76,7 @@ feature_selector_file = Path("elastic-net-fs/elastic_net_feature_selector.pkl")
 
 if feature_selector_file.exists():
     with open("elastic-net-fs/elastic_net_feature_selector.pkl", "rb") as file:
-        selector = joblib.load(file)
+        best_feature_selector = joblib.load(file)
 else:
     # Run the grid search
     with parallel_config(max_nbytes=None):
@@ -95,9 +95,10 @@ else:
     joblib.dump(best_feature_selector,
                 "elastic-net-fs/elastic_net_feature_selector.pkl")
 
-    # Store that best feature selector
-    selector = best_feature_selector.named_steps["feature_selector"]
 
+
+# Store that best feature selector
+selector = best_feature_selector.named_steps["feature_selector"]
 
 selected_genes = X_train.columns[selector.get_support()]
 

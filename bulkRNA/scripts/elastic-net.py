@@ -19,7 +19,6 @@ venv_site_pkgs = "/rds/projects/b/bravol-tuberculosis/lewis-code/my-virtual-env/
 # Then sets this path as the first file path to go through when importing packages
 sys.path.insert(0, venv_site_pkgs)
 
-import numpy as np
 import pandas as pd
 
 from sklearn.linear_model import LogisticRegression
@@ -27,9 +26,6 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.feature_selection import SelectFromModel
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import GridSearchCV
-from sklearn.ensemble import RandomForestClassifier
-import pickle
-from joblib import dump
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

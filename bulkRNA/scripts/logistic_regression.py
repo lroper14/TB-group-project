@@ -22,13 +22,11 @@ sys.path.insert(0, venv_site_pkgs)
 # Set the root path
 ROOT = Path(__file__).resolve().parent.parent
 
-import joblib
-import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.feature_selection import SelectFromModel
-
+from joblib import parallel_config
 
 # See if I can upload the feature selector and check the hyperparameters
 feature_selector_file = Path(ROOT / "elastic-net-fs/elastic_net_feature_selector.pkl")
@@ -64,8 +62,8 @@ def logistic_regression(X_train,
         ("feature_selector", SelectFromModel(elastic_net)),
         ("classifier", logistic_regression)
     ])
-
-    pipeline.fit(X_train, y_train)
+    with parallel_config(max_nbytes=None):
+        pipeline.fit(X_train, y_train)
 
     y_pred = pipeline.predict(scaler.transform(X_test))
 

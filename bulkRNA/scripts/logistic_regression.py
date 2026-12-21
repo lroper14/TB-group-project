@@ -32,15 +32,10 @@ from sklearn.feature_selection import SelectFromModel
 
 # See if I can upload the feature selector and check the hyperparameters
 feature_selector_file = Path(ROOT / "elastic-net-fs/elastic_net_feature_selector.pkl")
-# If the elastic-net.py script is run, then it should output the feature selector, but it told me that the best
-# hyperparameters were alpha=1
-if feature_selector_file.exists():
 
-    feature_selector = joblib.load(feature_selector_file)
-
-    print(feature_selector.get_params())
-
-def logistic_regression(X_train,y_train, X_test):
+def logistic_regression(X_train,
+                        y_train,
+                        X_test):
 
 
 
@@ -53,8 +48,7 @@ def logistic_regression(X_train,y_train, X_test):
         max_iter=10000,
         l1_ratio=0.5,
         alpha=1,
-        random_state=42,
-        verbose=1)
+        random_state=42)
 
     logistic_regression = LogisticRegression(
         l1_ratio=0.5,
@@ -68,7 +62,7 @@ def logistic_regression(X_train,y_train, X_test):
     pipeline = Pipeline([
         ("scaler", scaler),
         ("feature_selector", SelectFromModel(elastic_net)),
-        ("classifier"), logistic_regression
+        ("classifier", logistic_regression)
     ])
 
     pipeline.fit(X_train, y_train)

@@ -43,4 +43,4 @@ bulkRNA/data-splits
 bulkRNA/elastic-net-fs
 .DS_Store
 
-__pycache__
+__pycache__/

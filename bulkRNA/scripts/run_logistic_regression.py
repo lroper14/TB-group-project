@@ -6,8 +6,6 @@ from pathlib import Path
 import sys
 import site
 
-from model_scripts import logistic_regression
-
 node_type = os.getenv('BB_CPU')
 venv_dir = f'/rds/homes/l/lxr639/lewis-code/my-virtual-env'  # edit this line to match the venv directory format
 venv_site_pkgs = Path(venv_dir) / 'lib' / f'python{sys.version_info.major}.{sys.version_info.minor}' / 'site-packages'
@@ -26,7 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MODELS = Path(ROOT / "models/")
 os.chdir(ROOT)
 
-import scripts.logistic_regression
+from model_scripts.logistic_regression import (logistic_regression,
+                                               logistic_regression_grid_search)
 import pandas as pd
 import joblib
 
@@ -36,7 +35,7 @@ X_test = pd.read_csv(ROOT / "data-splits/X_test.csv")
 y_train = pd.read_csv(ROOT / "data-splits/y_train.csv").squeeze()
 
 # Get y predictions from the normal logistic regression without grid search
-pipeline, y_pred = logistic_regression.logistic_regression(X_train=X_train,
+pipeline, y_pred = logistic_regression(X_train=X_train,
                                                  y_train=y_train,
                                                  X_test=X_test)
 
@@ -49,7 +48,7 @@ pd.DataFrame({
 }).to_csv(MODELS / "model_predictions/y_pred_lg_plain.csv", index=False)
 
 # Get the best model and y_pred from grid search
-best_model, y_pred = logistic_regression.logistic_regression_grid_search(X_train=X_train,
+best_model, y_pred = logistic_regression_grid_search(X_train=X_train,
                                                                          y_train=y_train,
                                                                          X_test=X_test)
 

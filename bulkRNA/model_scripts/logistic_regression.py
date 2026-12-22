@@ -27,6 +27,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.feature_selection import SelectFromModel
 from joblib import parallel_config
+from sklearn.model_selection import StratifiedKFold, GridSearchCV
 
 # See if I can upload the feature selector and check the hyperparameters
 feature_selector_file = Path(ROOT / "elastic-net-fs/elastic_net_feature_selector.pkl")
@@ -34,8 +35,6 @@ feature_selector_file = Path(ROOT / "elastic-net-fs/elastic_net_feature_selector
 def logistic_regression(X_train,
                         y_train,
                         X_test):
-
-
 
     # Set the scaler
     scaler = StandardScaler()
@@ -68,4 +67,63 @@ def logistic_regression(X_train,
 
     y_pred = pipeline.predict(X_test)
 
-    return y_pred
+    return pipeline, y_pred
+
+
+def logistic_regression_grid_search(X_train,
+                        y_train,
+                        X_test):
+    # Set the scaler
+    scaler = StandardScaler()
+
+    # Set the elastic net feature selection
+    elastic_net = LogisticRegression(
+        solver='saga',
+        max_iter=10000,
+        l1_ratio=0.5,
+        alpha=1,
+        random_state=42)
+
+    logistic_regression = LogisticRegression(
+        max_iter=10000,
+        random_state=42
+    )
+
+    cv = StratifiedKFold(n_splits=5,
+                         shuffle=True,
+                         random_state=42)
+
+    param_grid = {
+        "classifier__alpha": [0.001, 0.01, 0.1, 1, 10, 100],
+        "classifier__l1_ratio": [0, 0.25, 0.5, 0.75, 1],
+        "classifier__class_weight": [None, 'balanced'],
+        "classifier__solver": ['saga', 'newton-cd', 'newton-cd-gram']
+    }
+
+    # Feature selection pipeline
+    pipeline = Pipeline([
+        ("scaler", scaler),
+        ("feature_selector", SelectFromModel(elastic_net)),
+        ("classifier", logistic_regression)
+    ])
+
+    grid_search = GridSearchCV(estimator=pipeline,
+                               param_grid=param_grid,
+                               cv=cv,
+                               scoring='accuracy',
+                               n_jobs=-1,
+                               verbose=10)
+
+    with parallel_config(max_nbytes=None):
+        grid_search.fit(X_train, y_train)
+
+    print("Best params:")
+    print(grid_search.best_params_)
+    print()
+    print("Best score:")
+    print(grid_search.best_score_)
+
+    y_pred = pipeline.predict(X_test)
+    best_model = grid_search.best_estimator_
+
+    return best_model, y_pred

@@ -62,9 +62,10 @@ def logistic_regression(X_train,
         ("feature_selector", SelectFromModel(elastic_net)),
         ("classifier", logistic_regression)
     ])
+
     with parallel_config(max_nbytes=None):
         pipeline.fit(X_train, y_train)
 
-    y_pred = pipeline.predict(scaler.transform(X_test))
+    y_pred = pipeline.predict(X_test)
 
     return y_pred

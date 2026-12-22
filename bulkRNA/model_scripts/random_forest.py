@@ -6,8 +6,6 @@ from pathlib import Path
 import sys
 import site
 
-from scripts.run_logistic_regression import best_model
-
 node_type = os.getenv('BB_CPU')
 venv_dir = f'/rds/homes/l/lxr639/lewis-code/my-virtual-env'  # edit this line to match the venv directory format
 venv_site_pkgs = Path(venv_dir) / 'lib' / f'python{sys.version_info.major}.{sys.version_info.minor}' / 'site-packages'

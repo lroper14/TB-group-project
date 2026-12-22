@@ -28,8 +28,17 @@ MODELS = Path(ROOT / "models/")
 os.chdir(ROOT)
 
 from model_scripts.random_forest import rf_random_search
+import inspect
+
+print("Imported function:", rf_random_search)
+print("Function module:", rf_random_search.__module__)
+print("Function file:", inspect.getfile(rf_random_search))
+print("Function source:")
+print(inspect.getsource(rf_random_search))
+
 import pandas as pd
 import joblib
+
 
 # Import the training and X_test files
 X_train = pd.read_csv(ROOT / "data-splits/X_train.csv")

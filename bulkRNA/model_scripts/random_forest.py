@@ -72,7 +72,7 @@ def rf_random_search(X_train, y_train, X_test):
                        cv=cv,
                        random_state=42,
                        n_jobs=-1,
-                        n_iter=100)
+                        n_iter=100, verbose=3)
 
     print("Running Random Forest Randomised search...")
     with parallel_config(max_nbytes=None):

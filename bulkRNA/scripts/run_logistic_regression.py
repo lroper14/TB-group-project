@@ -19,8 +19,11 @@ venv_site_pkgs = "/rds/projects/b/bravol-tuberculosis/lewis-code/my-virtual-env/
 # Then sets this path as the first file path to go through when importing packages
 sys.path.insert(0, venv_site_pkgs)
 
+
 # Set the root path
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.append(str(ROOT))
+print(ROOT)
 MODELS = Path(ROOT / "models/")
 os.chdir(ROOT)
 
@@ -48,9 +51,7 @@ pd.DataFrame({
 }).to_csv(MODELS / "model_predictions/y_pred_lg_plain.csv", index=False)
 
 # Get the best model and y_pred from grid search
-best_model, y_pred = logistic_regression_grid_search(X_train=X_train,
-                                                                         y_train=y_train,
-                                                                         X_test=X_test)
+best_model, y_pred = logistic_regression_grid_search(X_train=X_train, y_train=y_train, X_test=X_test)
 
 # Dump the logistic regression model
 joblib.dump(best_model, MODELS / "logistic_regression_best.pkl")

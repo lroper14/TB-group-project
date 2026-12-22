@@ -114,6 +114,7 @@ def logistic_regression_grid_search(X_train,
                                n_jobs=4,
                                verbose=3)
 
+    print("Running logistic regression grid search...")
     with parallel_config(max_nbytes=None):
         grid_search.fit(X_train, y_train)
 

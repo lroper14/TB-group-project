@@ -60,7 +60,7 @@ def logistic_regression(X_train,
         ("scaler", scaler),
         ("feature_selector", SelectFromModel(elastic_net)),
         ("classifier", logistic_regression)
-    ])
+    ], verbose=True)
 
     with parallel_config(max_nbytes=None):
         pipeline.fit(X_train, y_train)
@@ -105,7 +105,7 @@ def logistic_regression_grid_search(X_train,
         ("scaler", scaler),
         ("feature_selector", SelectFromModel(elastic_net)),
         ("classifier", logistic_regression)
-    ])
+    ], verbose=True)
 
     grid_search = GridSearchCV(estimator=pipeline,
                                param_grid=param_grid,

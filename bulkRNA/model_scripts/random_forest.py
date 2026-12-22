@@ -73,8 +73,10 @@ def rf_random_search(X_train, y_train, X_test):
                        scoring='roc_auc_ovr',
                        cv=cv,
                        random_state=42,
-                       n_jobs=-1)
+                       n_jobs=-1,
+                        n_iter=100)
 
+    print("Running Random Forest Randomised search...")
     with parallel_config(max_nbytes=None):
         search.fit(X_train, y_train)
 

@@ -112,7 +112,7 @@ def logistic_regression_grid_search(X_train,
                                cv=cv,
                                scoring='accuracy',
                                n_jobs=-1,
-                               verbose=10)
+                               verbose=3)
 
     with parallel_config(max_nbytes=None):
         grid_search.fit(X_train, y_train)

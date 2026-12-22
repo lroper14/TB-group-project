@@ -37,29 +37,33 @@ X_train = pd.read_csv(ROOT / "data-splits/X_train.csv")
 X_test = pd.read_csv(ROOT / "data-splits/X_test.csv")
 y_train = pd.read_csv(ROOT / "data-splits/y_train.csv").squeeze()
 
-# Get y predictions from the normal logistic regression without grid search
-pipeline, y_pred = logistic_regression(X_train=X_train,
-                                                 y_train=y_train,
-                                                 X_test=X_test)
+logistic_regression_file = Path(ROOT / "models/logistic_regression_plain.pkl")
+if not logistic_regression_file.exists():
+    # Get y predictions from the normal logistic regression without grid search
+    pipeline, y_pred = logistic_regression(X_train=X_train,
+                                                     y_train=y_train,
+                                                     X_test=X_test)
 
-# Dump the logistic regression model
-joblib.dump(pipeline, MODELS / "logistic_regression_plain.pkl")
+    # Dump the logistic regression model
+    joblib.dump(pipeline, MODELS / "logistic_regression_plain.pkl")
 
-# Save this to a csv
-pd.DataFrame({
-    'y_pred': y_pred
-}).to_csv(MODELS / "model_predictions/y_pred_lg_plain.csv", index=False)
+    # Save this to a csv
+    pd.DataFrame({
+        'y_pred': y_pred
+    }).to_csv(MODELS / "model_predictions/y_pred_lg_plain.csv", index=False)
 
-# Get the best model and y_pred from grid search
-best_model, y_pred = logistic_regression_grid_search(X_train=X_train, y_train=y_train, X_test=X_test)
+logistic_regression_file = Path(ROOT / "models/logistic_regression_best.pkl")
+if not logistic_regression_file.exists():
+    # Get the best model and y_pred from grid search
+    best_model, y_pred = logistic_regression_grid_search(X_train=X_train, y_train=y_train, X_test=X_test)
 
-# Dump the logistic regression model
-joblib.dump(best_model, MODELS / "logistic_regression_best.pkl")
+    # Dump the logistic regression model
+    joblib.dump(best_model, MODELS / "logistic_regression_best.pkl")
 
-# Save y_pred to a data frame
-pd.DataFrame({
-    'y_pred': y_pred
-}).to_csv(MODELS / "model_predictions/y_pred_lg_grid_search.csv", index=False)
+    # Save y_pred to a data frame
+    pd.DataFrame({
+        'y_pred': y_pred
+    }).to_csv(MODELS / "model_predictions/y_pred_lg_grid_search.csv", index=False)
 
 
 

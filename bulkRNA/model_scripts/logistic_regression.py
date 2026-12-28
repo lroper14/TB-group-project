@@ -192,6 +192,6 @@ def logistic_regression_random_search(X_train,
 
     results = pd.DataFrame(search.cv_results_)
 
-    print(['params', 'mean_fit_time', 'std_fit_time'])
+    print(results[['params', 'mean_fit_time', 'std_fit_time']])
 
     return best_model, y_pred

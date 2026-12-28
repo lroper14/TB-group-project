@@ -34,6 +34,8 @@ import pandas as pd
 
 def rf_random_search(X_train, y_train, X_test):
 
+    n_jobs = 25
+
     # Set the scaler
     scaler = StandardScaler()
 
@@ -47,10 +49,10 @@ def rf_random_search(X_train, y_train, X_test):
 
     rf = RandomForestClassifier(random_state=42,
                                 n_estimators=500,
-                                n_jobs=-1, verbose=1)
+                                n_jobs=n_jobs, verbose=1)
 
     param_grid = {
-        "classifier__max_features": ['sqrt', 'log2', 0.05, 0.1],
+        "classifier__max_features": ['sqrt', 'log2', 0.05, 0.1, 0.25, 0.5, None],
         "classifier__max_depth": [None, 1, 3, 5, 10],
         "classifier__min_samples_leaf": randint(1,5),
         "classifier__min_samples_split": randint(2, 20),
@@ -72,12 +74,13 @@ def rf_random_search(X_train, y_train, X_test):
                        scoring='roc_auc_ovr',
                        cv=cv,
                        random_state=42,
-                       n_jobs=4,
-                       n_iter=10,
+                       n_jobs=n_jobs,
+                       n_iter=100,
                        verbose=3)
 
     print("Running Random Forest Randomised search...")
     with parallel_config(max_nbytes=None):
+
         print(f"Randomised search verbosity: {search.verbose}", flush=True)
         print(f"Number of workers: {search.n_jobs}", flush=True)
         search.fit(X_train, y_train)
@@ -90,7 +93,7 @@ def rf_random_search(X_train, y_train, X_test):
 
     results = pd.DataFrame(search.cv_results_)
 
-    print(['params', 'mean_fit_time', 'std_fit_time'])
+    print(results[['params', 'mean_fit_time', 'std_fit_time']])
 
     y_pred = search.predict(X_test)
     best_model = search.best_estimator_

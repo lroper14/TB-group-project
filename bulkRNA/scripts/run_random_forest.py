@@ -56,7 +56,7 @@ if not rf_file.exists() and __name__ == "__main__":
 
     parser.add_argument("--n_iter", type=int, default=10)
 
-    args = argparse.parse_args()
+    args = parser.parse_args()
 
     best_model, y_pred = rf_random_search(X_train=X_train,
                                           y_train=y_train,

@@ -28,7 +28,7 @@ MODELS = Path(ROOT / "models/")
 os.chdir(ROOT)
 
 from model_scripts.logistic_regression import (logistic_regression,
-                                               logistic_regression_grid_search)
+                                               logistic_regression_grid_search, logistic_regression_random_search)
 import pandas as pd
 import joblib
 
@@ -55,7 +55,7 @@ if not logistic_regression_file.exists():
 logistic_regression_file = Path(ROOT / "models/logistic_regression_best.pkl")
 if not logistic_regression_file.exists():
     # Get the best model and y_pred from grid search
-    best_model, y_pred = logistic_regression_grid_search(X_train=X_train, y_train=y_train, X_test=X_test)
+    best_model, y_pred = logistic_regression_random_search(X_train=X_train, y_train=y_train, X_test=X_test)
 
     # Dump the logistic regression model
     joblib.dump(best_model, MODELS / "logistic_regression_best.pkl")

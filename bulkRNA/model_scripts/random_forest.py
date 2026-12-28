@@ -30,6 +30,7 @@ from sklearn.feature_selection import SelectFromModel
 from joblib import parallel_config
 from sklearn.model_selection import StratifiedKFold, RandomizedSearchCV
 from scipy.stats import randint
+import pandas as pd
 
 def rf_random_search(X_train, y_train, X_test):
 
@@ -86,6 +87,10 @@ def rf_random_search(X_train, y_train, X_test):
     print()
     print("Best score:")
     print(search.best_score_)
+
+    results = pd.DataFrame(search.cv_results_)
+
+    print(['params', 'mean_fit_time', 'std_fit_time'])
 
     y_pred = search.predict(X_test)
     best_model = search.best_estimator_

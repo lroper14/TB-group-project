@@ -71,12 +71,14 @@ def rf_random_search(X_train, y_train, X_test):
                        scoring='roc_auc_ovr',
                        cv=cv,
                        random_state=42,
-                       n_jobs=4,
+                       n_jobs=1,
                        n_iter=10,
                        verbose=3)
 
     print("Running Random Forest Randomised search...")
     with parallel_config(max_nbytes=None):
+        print(f"Randomised search verbosity: {search.verbose}", flush=True)
+        print(f"Number of workers: {search.n_jobs}", flush=True)
         search.fit(X_train, y_train)
 
     print("Best params:")

@@ -29,7 +29,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.feature_selection import SelectFromModel
 from joblib import parallel_config
 from sklearn.model_selection import StratifiedKFold, RandomizedSearchCV
-import random
+from scipy.stats import randint
 
 def rf_random_search(X_train, y_train, X_test):
 
@@ -51,8 +51,8 @@ def rf_random_search(X_train, y_train, X_test):
     param_grid = {
         "classifier__max_features": ['sqrt', 'log2', 0.05, 0.1],
         "classifier__max_depth": [None, 1, 3, 5, 10],
-        "classifier__min_samples_leaf": random.randint(1,5),
-        "classifier__min_samples_split": random.randint(2, 20),
+        "classifier__min_samples_leaf": randint(1,5),
+        "classifier__min_samples_split": randint(2, 20),
         "classifier__class_weight": [None, 'balanced']
     }
 
@@ -72,7 +72,8 @@ def rf_random_search(X_train, y_train, X_test):
                        cv=cv,
                        random_state=42,
                        n_jobs=-1,
-                        n_iter=100, verbose=3)
+                       n_iter=10,
+                       verbose=3)
 
     print("Running Random Forest Randomised search...")
     with parallel_config(max_nbytes=None):

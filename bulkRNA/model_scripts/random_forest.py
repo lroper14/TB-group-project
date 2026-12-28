@@ -71,7 +71,7 @@ def rf_random_search(X_train, y_train, X_test):
                        scoring='roc_auc_ovr',
                        cv=cv,
                        random_state=42,
-                       n_jobs=1,
+                       n_jobs=4,
                        n_iter=10,
                        verbose=3)
 

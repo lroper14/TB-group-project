@@ -38,6 +38,7 @@ print(inspect.getsource(rf_random_search))
 
 import pandas as pd
 import joblib
+import argparse
 
 
 # Import the training and X_test files
@@ -47,17 +48,26 @@ y_train = pd.read_csv(ROOT / "data-splits/y_train.csv").squeeze()
 
 rf_file = Path(ROOT / "models/random_forest_best.pkl")
 
-if not rf_file.exists():
-    # Get the best model and y_pred from grid search
-    best_model, y_pred = rf_random_search(X_train=X_train, y_train=y_train, X_test=X_test)
+if not rf_file.exists() and __name__ == "__main__":
+# Get the best model and y_pred from grid search
+# Dump the logistic regression model
+# Save y_pred to a data frame
+    parser = argparse.ArgumentParser()
 
-    # Dump the logistic regression model
+    parser.add_argument("--n_iter", type=int, default=10)
+
+    args = argparse.parse_args()
+
+    best_model, y_pred = rf_random_search(X_train=X_train,
+                                          y_train=y_train,
+                                          X_test=X_test,
+                                          n_iter=args.n_iter)
+
     joblib.dump(best_model, MODELS / "random_forest_best.pkl")
 
-    # Save y_pred to a data frame
     pd.DataFrame({
-        'y_pred': y_pred
-    }).to_csv(MODELS / "model_predictions/y_pred_rf_random_search.csv", index=False)
+            'y_pred': y_pred
+        }).to_csv(MODELS / "model_predictions/y_pred_rf_random_search.csv", index=False)
 
 
 

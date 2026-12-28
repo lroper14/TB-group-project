@@ -31,10 +31,11 @@ from joblib import parallel_config
 from sklearn.model_selection import StratifiedKFold, RandomizedSearchCV
 from scipy.stats import randint
 import pandas as pd
+import os
 
-def rf_random_search(X_train, y_train, X_test):
+def rf_random_search(X_train, y_train, X_test, n_iter=10):
 
-    n_jobs = 25
+    n_jobs = int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
 
     # Set the scaler
     scaler = StandardScaler()
@@ -75,7 +76,7 @@ def rf_random_search(X_train, y_train, X_test):
                        cv=cv,
                        random_state=42,
                        n_jobs=n_jobs,
-                       n_iter=100,
+                       n_iter=n_iter,
                        verbose=3)
 
     print("Running Random Forest Randomised search...")

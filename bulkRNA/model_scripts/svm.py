@@ -55,7 +55,6 @@ def svm_random_search(
     svm = LinearSVC(
         random_state=42,
         max_iter=10000,
-        n_jobs=n_jobs,
         verbose=1
     )
 

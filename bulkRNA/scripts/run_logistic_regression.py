@@ -31,39 +31,82 @@ from model_scripts.logistic_regression import (logistic_regression,
                                                logistic_regression_grid_search, logistic_regression_random_search)
 import pandas as pd
 import joblib
+import argparse
 
 # Import the training and X_test files
 X_train = pd.read_csv(ROOT / "data-splits/X_train.csv")
 X_test = pd.read_csv(ROOT / "data-splits/X_test.csv")
 y_train = pd.read_csv(ROOT / "data-splits/y_train.csv").squeeze()
 
-logistic_regression_file = Path(ROOT / "models/logistic_regression_plain.pkl")
-if not logistic_regression_file.exists():
-    # Get y predictions from the normal logistic regression without grid search
-    pipeline, y_pred = logistic_regression(X_train=X_train,
-                                                     y_train=y_train,
-                                                     X_test=X_test)
+if __name__ == "__main__":
 
-    # Dump the logistic regression model
-    joblib.dump(pipeline, MODELS / "logistic_regression_plain.pkl")
+    parser = argparse.ArgumentParser()
 
-    # Save this to a csv
-    pd.DataFrame({
-        'y_pred': y_pred
-    }).to_csv(MODELS / "model_predictions/y_pred_lg_plain.csv", index=False)
+    parser.add_argument("--n_iter",
+                        type=int,
+                        default=10)
+    # Argument to delete previous file
+    parser.add_argument("--remove_file",
+                        action="store_true",
+                        help="Remove previous model in filepath")
+    # Argument to determine search mode
+    parser.add_argument("--search_mode",
+                        type=str,
+                        required=True,
+                        choices=["random", "grid", "plain"])
+    parser.add_argument("--refit_metric",
+                        type=str,
+                        required=True)
 
-logistic_regression_file = Path(ROOT / "models/logistic_regression_best.pkl")
-if not logistic_regression_file.exists():
-    # Get the best model and y_pred from grid search
-    best_model, y_pred = logistic_regression_random_search(X_train=X_train, y_train=y_train, X_test=X_test)
 
-    # Dump the logistic regression model
-    joblib.dump(best_model, MODELS / "logistic_regression_best.pkl")
+    args = parser.parse_args()
 
-    # Save y_pred to a data frame
-    pd.DataFrame({
-        'y_pred': y_pred
-    }).to_csv(MODELS / "model_predictions/y_pred_lg_grid_search.csv", index=False)
+    MODELS.mkdir(parents=True, exist_ok=True)
+    (MODELS / "model_predictions").mkdir(parents=True, exist_ok=True)
+
+    lg_file = Path(ROOT / f"models/lg_{args.search_mode}_{args.refit_metric}.pkl")
+
+    if args.remove_file:
+        if lg_file.exists():
+            # Remove files if user passed the argument
+            print("Removing existing files...")
+            os.remove(lg_file)
+            os.remove(ROOT / f"models/model_predictions/y_pred_lg_{args.search_mode}_{args.refit_metric}.csv")
+        else:
+            print("No files to be removed")
+
+    if not lg_file.exists():
+        # Get y predictions from the normal logistic regression without grid search
+        if args.search_mode == "plain":
+            pipeline, y_pred = logistic_regression(
+                X_train=X_train,
+                y_train=y_train,
+                X_test=X_test)
+
+        elif args.search_mode == "grid":
+            pipeline, y_pred = logistic_regression_grid_search(
+                X_train=X_train,
+                y_train=y_train,
+                X_test=X_test
+            )
+        elif args.search_mode == "random":
+            pipeline, y_pred = logistic_regression_random_search(
+                X_train=X_train,
+                y_train=y_train,
+                X_test=X_test,
+                n_iter=args.n_iter,
+                refit_metric=args.refit_metric
+            )
+        else:
+            raise ValueError(f"Unknown search mode: {args.search_mode}")
+
+        # Dump the logistic regression model
+        joblib.dump(pipeline, MODELS / f"lg_{args.search_mode}_{args.refit_metric}.pkl")
+
+        # Save y_pred to a data frame
+        pd.DataFrame({
+            'y_pred': y_pred
+        }).to_csv(MODELS / f"model_predictions/y_pred_lg_{args.search_mode}_{args.refit_metric}.csv", index=False)
 
 
 

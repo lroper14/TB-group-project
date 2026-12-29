@@ -68,6 +68,9 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    MODELS.mkdir(parents=True, exist_ok=True)
+    (MODELS / "model_predictions").mkdir(parents=True, exist_ok=True)
+    
     rf_file = Path(ROOT / f"models/random_forest_{args.search_mode}_{args.refit_metric}.pkl")
 
     if args.remove_file:

@@ -63,15 +63,6 @@ def rf_random_search(X_train, y_train, X_test,
         "classifier__n_estimators": [100, 300, 500, 750, 1000]
     }
 
-    scoring = {
-        "f1_macro": "f1_macro",
-        "balanced_accuracy": "balanced_accuracy",
-        "roc_auc": "roc_auc_ovo",
-        "mcc": "matthews_corrcoef",
-        "accuracy": "accuracy",
-        "f1_weighted": "f1_weighted"
-    }
-
     cv = StratifiedKFold(n_splits=5,
                          shuffle=True,
                          random_state=42)
@@ -85,9 +76,8 @@ def rf_random_search(X_train, y_train, X_test,
     search = RandomizedSearchCV(
         estimator=pipeline,
         param_distributions=param_grid,
-        scoring=scoring,
+        scoring=refit_metric,
         cv=cv,
-        refit=refit_metric,
         random_state=42,
         n_jobs=n_jobs,
         n_iter=n_iter,

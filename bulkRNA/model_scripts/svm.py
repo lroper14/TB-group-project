@@ -63,15 +63,6 @@ def svm_random_search(
         "classifier__class_weight": [None, 'balanced']
     }
 
-    scoring = {
-        "f1_macro": "f1_macro",
-        "balanced_accuracy": "balanced_accuracy",
-        "roc_auc": "roc_auc_ovo",
-        "mcc": "matthews_corrcoef",
-        "accuracy": "accuracy",
-        "f1_weighted": "f1_weighted"
-    }
-
     cv = StratifiedKFold(n_splits=5,
                          shuffle=True,
                          random_state=42)
@@ -85,9 +76,8 @@ def svm_random_search(
     search = RandomizedSearchCV(
         estimator=pipeline,
         param_distributions=param_grid,
-        scoring=scoring,
         cv=cv,
-        refit=refit_metric,
+        scoring=refit_metric,
         random_state=42,
         n_jobs=n_jobs,
         n_iter=n_iter,

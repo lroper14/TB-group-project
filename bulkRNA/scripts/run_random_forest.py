@@ -27,7 +27,8 @@ print(ROOT)
 MODELS = Path(ROOT / "models/")
 os.chdir(ROOT)
 
-from model_scripts.random_forest import rf_random_search
+from model_scripts.random_forest import (rf_random_search,
+                                         rf_grid_search)
 import inspect
 
 print("Imported function:", rf_random_search)
@@ -46,28 +47,59 @@ X_train = pd.read_csv(ROOT / "data-splits/X_train.csv")
 X_test = pd.read_csv(ROOT / "data-splits/X_test.csv")
 y_train = pd.read_csv(ROOT / "data-splits/y_train.csv").squeeze()
 
-rf_file = Path(ROOT / "models/random_forest_best.pkl")
+if __name__ == "__main__":
 
-if not rf_file.exists() and __name__ == "__main__":
-# Get the best model and y_pred from grid search
-# Dump the logistic regression model
-# Save y_pred to a data frame
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--n_iter", type=int, default=10)
+    # Argument to delete previous file
+    parser.add_argument("--remove_file",
+                        action="store_true",
+                        help="Remove previous model in filepath")
+    # Argument to determine search mode
+    parser.add_argument("--search_mode",
+                        type=str,
+                        required=True,
+                        choices=["random", "grid"])
+    parser.add_argument("--refit_metric",
+                        type=str,
+                        required=True)
+
 
     args = parser.parse_args()
 
-    best_model, y_pred = rf_random_search(X_train=X_train,
-                                          y_train=y_train,
-                                          X_test=X_test,
-                                          n_iter=args.n_iter)
+    rf_file = Path(ROOT / f"models/random_forest_{args.search_mode}_{args.refit_metric}.pkl")
 
-    joblib.dump(best_model, MODELS / "random_forest_best.pkl")
+    if args.remove_file:
+        if rf_file.exists():
+            # Remove files if user passed the argument
+            print("Removing existing files...")
+            os.remove(rf_file)
+            os.remove(ROOT / f"models/model_predictions/y_pred_rf_{args.search_mode}_{args.refit_metric}.csv")
+        else:
+            print("No files to be removed")
 
-    pd.DataFrame({
-            'y_pred': y_pred
-        }).to_csv(MODELS / "model_predictions/y_pred_rf_random_search.csv", index=False)
+    if not rf_file.exists():
+    # Get the best model and y_pred from grid search
+    # Dump the logistic regression model
+    # Save y_pred to a data frame
+        if args.search_mode == "random":
+            best_model, y_pred = rf_random_search(X_train=X_train,
+                                                  y_train=y_train,
+                                                  X_test=X_test,
+                                                  n_iter=args.n_iter)
+        elif args.search_mode == "grid":
+            best_model, y_pred = rf_grid_search(X_train=X_train,
+                                                  y_train=y_train,
+                                                  X_test=X_test)
+        else:
+            raise ValueError(f"Unknown search mode: {args.search_mode}")
+
+        joblib.dump(best_model, MODELS / f"random_forest_{args.search_mode}_{args.refit_metric}.pkl")
+
+        pd.DataFrame({
+                'y_pred': y_pred
+            }).to_csv(MODELS / f"model_predictions/y_pred_rf_{args.search_mode}_{args.refit_metric}.csv", index=False)
 
 
 

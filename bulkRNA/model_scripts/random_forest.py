@@ -69,8 +69,7 @@ def rf_random_search(X_train, y_train, X_test,
         "roc_auc": "roc_auc_ovo",
         "mcc": "matthews_corrcoef",
         "accuracy": "accuracy",
-        "f1_weighted": "f1_weighted",
-        "neg_log_loss": "neg_log_loss"
+        "f1_weighted": "f1_weighted"
     }
 
     cv = StratifiedKFold(n_splits=5,

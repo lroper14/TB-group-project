@@ -166,16 +166,6 @@ def logistic_regression_random_search(X_train,
         "classifier__solver": ['saga', 'newton-cd', 'newton-cd-gram']
     }
 
-    scoring = {
-        "f1_macro": "f1_macro",
-        "balanced_accuracy": "balanced_accuracy",
-        "roc_auc": "roc_auc_ovo",
-        "mcc": "matthews_corrcoef",
-        "accuracy": "accuracy",
-        "f1_weighted": "f1_weighted",
-        "neg_log_loss": "neg_log_loss"
-    }
-
     # Feature selection pipeline
     pipeline = Pipeline([
         ("scaler", scaler),
@@ -187,8 +177,7 @@ def logistic_regression_random_search(X_train,
         estimator=pipeline,
         param_distributions=param_grid,
         cv=cv,
-        scoring=scoring,
-        refit=refit_metric,
+        scoring=refit_metric,
         n_jobs=n_jobs,
         verbose=3,
         n_iter=n_iter,
